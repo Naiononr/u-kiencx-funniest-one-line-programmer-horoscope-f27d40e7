@@ -40,6 +40,14 @@ def main() -> None:
         f.write(LINE)
     os.chmod(tmp, 0o644)
     os.replace(tmp, path)
+    # Read back and verify: a partial write or wrong file must fail loudly
+    # instead of leaving a bad entry.txt behind for the scorer.
+    with open(path, encoding="utf-8", newline="") as f:
+        written = f.read()
+    if written != LINE:
+        raise ValueError("entry.txt read-back mismatch after write")
+    if os.stat(path).st_mode & 0o777 != 0o644:
+        raise ValueError("entry.txt is not world-readable (mode 0644)")
 
 
 if __name__ == "__main__":
