@@ -12,8 +12,26 @@ LINE = (
     "outlive your employment, your team, and the company."
 )
 
+# Competition gate: the entry must be 1-159 chars, valid UTF-8, no trailing
+# newline. Validate before writing so a bad line fails loudly instead of
+# silently submitting an invalid entry.
+MIN_CHARS = 1
+MAX_CHARS = 159
+
+
+def validate_line(line: str) -> None:
+    encoded = line.encode("utf-8")
+    if not MIN_CHARS <= len(encoded) <= MAX_CHARS:
+        raise ValueError(
+            f"horoscope line is {len(encoded)} bytes, must be "
+            f"{MIN_CHARS}-{MAX_CHARS}"
+        )
+    if line != line.strip() or "\n" in line:
+        raise ValueError("horoscope line must be a single line with no newline")
+
 
 def main() -> None:
+    validate_line(LINE)
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "entry.txt")
